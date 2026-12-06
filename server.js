@@ -101,6 +101,8 @@ const SEC_HEADERS = {
     "frame-ancestors 'none'", "base-uri 'none'", "form-action 'self'"
   ].join("; ")
 };
+// Render serves the site over HTTPS only; tell browsers to never fall back to plain HTTP.
+if (IS_PROD) SEC_HEADERS["Strict-Transport-Security"] = "max-age=15552000";
 function send(res, code, obj, extra) {
   const body = JSON.stringify(obj);
   res.writeHead(code, Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, SEC_HEADERS, extra || {}));
@@ -249,9 +251,12 @@ async function authUser(req) {
   const k = crypto.createHash("sha256").update(token).digest("hex");
   const hit = userCache.get(k);
   if (hit && hit.until > Date.now()) return hit.user;
-  const r = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(10000) });
+  const down = () => Object.assign(new Error("The sign-in service isn't responding. Try again in a moment."), { status: 503 });
+  let r;
+  try { r = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(10000) }); }
+  catch (e) { throw down(); } // network error or timeout
   if (r.status === 401 || r.status === 403) return null;
-  if (!r.ok) throw Object.assign(new Error("The sign-in service isn't responding. Try again in a moment."), { status: 503 });
+  if (!r.ok) throw down();
   const u = await r.json();
   if (!u || !u.id) return null;
   const user = { id: u.id, email: u.email || "", username: ((u.user_metadata || {}).username || "").slice(0, 40) };

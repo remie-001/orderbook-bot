@@ -3,7 +3,9 @@
 Customers create an account, log in, and pay $130 in crypto: USDT on TRC-20, USDT on BEP-20, or BTC. They then submit their transaction ID. You check each payment on the blockchain from an admin panel and approve or reject it.
 
 - **Sign-in:** Supabase Auth handles registration, login, password reset and sessions.
-- **Payments:** a small Node server stores the submissions and runs the admin panel.
+- **Payments:** a small Node server stores the submissions in Supabase PostgreSQL and runs the admin panel.
+
+**Deploying to Render:** see [DEPLOY.md](DEPLOY.md).
 
 **Submitting a transaction ID never marks a payment as paid.** The customer sees "Waiting for confirmation" until you approve the payment in the admin panel.
 
@@ -22,17 +24,19 @@ Customers create an account, log in, and pay $130 in crypto: USDT on TRC-20, USD
 
 ### 1. Install and run
 
-You need Node.js 18 or newer.
+You need Node.js 20 or newer (Render uses 24.x, from `package.json`).
 
 ```powershell
 npm install
 ```
 
 ```powershell
-node server.js
+npm start
 ```
 
 The site runs at http://localhost:3000.
+
+Locally, payment records go to `data/submissions.json` unless you add `SUPABASE_SERVICE_ROLE_KEY` to `.env`. In production they must go to Supabase: run `supabase/001_payment_submissions.sql` once in the Supabase SQL Editor, then set the key on the host (see [DEPLOY.md](DEPLOY.md)).
 
 ### 2. Create the Supabase project (sign-in)
 
@@ -96,7 +100,7 @@ Restart the server after editing the file. The server reads it too.
 
 1. A signed-in customer picks a method and sends the exact amount to the address shown, or scans the QR code.
 2. They paste their transaction ID and press **Send for confirmation**.
-3. The server saves it as `pending` in `data/submissions.json`, with the account's username and email. For BTC it also records the live BTC price and the amount expected. A new transaction ID from the same account replaces their earlier pending one.
+3. The server saves it as `pending` in the Supabase table `payment_submissions` (or `data/submissions.json` during local development), with the account's username and email. For BTC it also records the live BTC price and the amount expected. A new transaction ID from the same account replaces their earlier pending one.
 4. The customer's receipt shows status, coin, transaction ID, time sent and a reference. It refreshes by itself, and it's there again whenever they log back in.
 5. In `/admin`, **Check on blockchain** confirms the transaction succeeded, paid your address on the right network, the amount received, and the confirmations:
    - USDT TRC-20: TronGrid. Must be solidified (final).
@@ -106,20 +110,23 @@ Restart the server after editing the file. The server reads it too.
 
 ## Deploying
 
-- **HTTPS is required.** Sign-in, clipboard buttons and customer trust all depend on it.
-- Run `npm install --omit=dev`, then `node server.js`, on any Node host (a VPS behind Caddy or nginx, Render, Railway, Fly.io…).
-- Set these environment variables on the host. Don't upload `.env`.
-  - `ADMIN_TOKEN`: required.
-  - `HOST=0.0.0.0`
-  - `PORT`: whatever the host gives you.
-  - `TRUST_PROXY=1` when running behind a proxy.
-- Keep `data/` (or the `DATA_DIR` you set) on **persistent storage**, and back it up.
-- Update **Site URL** and **Redirect URLs** in Supabase to your real domain.
+Full steps for Render are in [DEPLOY.md](DEPLOY.md). In short:
+
+- **HTTPS is required.** Sign-in, clipboard buttons and customer trust all depend on it. Render provides it.
+- **Host environment variables:** set `NODE_ENV=production`, `ADMIN_TOKEN` and `SUPABASE_SERVICE_ROLE_KEY` on the host. Don't upload `.env`.
+- **Port and interface:** in production the server listens on `0.0.0.0` and the `PORT` the host gives it.
+- **Storage:** payment records live in Supabase PostgreSQL, so restarts and redeploys don't lose them. Without the secret key, the server refuses to start in production.
+- **Supabase redirects:** update **Site URL** and **Redirect URLs** in Supabase to your real domain.
 
 ## Files
 
 ```
 server.js                    Node server: pages, submission API (Supabase-protected), admin API, on-chain checks
+lib/store.js                 payment storage: Supabase PostgreSQL (production) or data/submissions.json (local dev)
+supabase/001_payment_submissions.sql   run once in the Supabase SQL Editor: table + security
+scripts/import-json-to-supabase.js     npm run import-json: copy data/submissions.json into Supabase
+render.yaml                  Render Blueprint
+DEPLOY.md                    Render deployment steps
 public/config.js             ← edit this: brand, price, addresses, Telegram, Supabase URL + anon key
 public/purchase.html         checkout page
 public/login.html            log in
@@ -131,6 +138,6 @@ public/assets/auth.js        shared Supabase session logic (remember me, route p
 public/assets/account.js     login / register / reset page logic
 public/assets/app.js         checkout logic
 node_modules/@supabase/...   official Supabase client, served at /vendor/supabase.js (pinned to 2.119.2)
-data/submissions.json        created on first submission (keep private, back it up)
-.env                         ADMIN_TOKEN and server settings (never commit or upload)
+data/submissions.json        local development only (not used when the Supabase key is set)
+.env                         ADMIN_TOKEN, optional SUPABASE_SERVICE_ROLE_KEY, local settings (never commit or upload)
 ```
