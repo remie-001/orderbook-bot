@@ -66,9 +66,9 @@ The server checks its setup and **refuses to start** with a clear message in the
 In Supabase, open **Authentication → URL Configuration**:
 
 - **Site URL:** `https://YOUR-SERVICE.onrender.com`, or your custom domain.
-- **Redirect URLs:** add `https://YOUR-SERVICE.onrender.com/purchase` and `https://YOUR-SERVICE.onrender.com/reset-password`.
+- **Redirect URLs:** add `https://YOUR-SERVICE.onrender.com/reset-password`.
 
-Keep the `http://localhost:3000` entries if you still test locally. Without this step, confirmation and password-reset emails link to the wrong site.
+Keep the `http://localhost:3000` entries if you still test locally. Without this step, password-reset emails link to the wrong site.
 
 ## 5. Before taking real customers
 

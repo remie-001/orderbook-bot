@@ -55,11 +55,11 @@ Locally, payment records go to `data/submissions.json` unless you add `SUPABASE_
    - Under **Redirect URLs**, add `https://pay.yourdomain.com/purchase` and `https://pay.yourdomain.com/reset-password`. While testing locally, add the same two paths on `http://localhost:3000` too.
 5. In **Authentication → Providers → Email**:
    - Make sure Email is **enabled**.
-   - **Confirm email:** on (recommended). New users must click the link in their inbox, which logs them in and opens `/purchase`. If you switch it off, new users go straight to `/purchase` after registering.
+   - **Confirm email:** **off**. New customers are logged in as soon as they register and go straight to `/purchase`, with no confirmation email. Password reset emails still work.
    - Set the **minimum password length** to 8 or more, to match the page's own checks.
 6. Restart the server.
 
-**Emails:** Supabase's built-in email sender is limited to a few emails per hour and is meant for testing. Before launch, add your own SMTP provider (Resend, Postmark, Brevo, etc.) under **Authentication → Emails → SMTP Settings**. You can restyle the confirmation and reset emails under **Authentication → Emails → Templates**.
+**Emails:** Supabase's built-in email sender is limited to a few emails per hour and is meant for testing. Before launch, add your own SMTP provider (Resend, Postmark, Brevo, etc.) under **Authentication → Emails → SMTP Settings**. You can restyle the password reset email under **Authentication → Emails → Templates**.
 
 ### 3. Admin token
 

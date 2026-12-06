@@ -107,7 +107,7 @@
     var code = err.code || "", msg = err.message || "";
     var MAP = {
       invalid_credentials: "That email and password don't match. Check them and try again.",
-      email_not_confirmed: "Confirm your email first. Open the link we sent to your inbox, then log in.",
+      email_not_confirmed: "This account can't log in yet. Contact support and we'll activate it for you.",
       user_already_exists: "An account with that email already exists. Log in instead.",
       email_exists: "An account with that email already exists. Log in instead.",
       weak_password: "That password is too weak. Use at least 8 characters with a mix of letters and numbers.",

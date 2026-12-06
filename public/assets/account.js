@@ -58,7 +58,6 @@
     if (A.param("out")) showAlert("You've been logged out.", true);
     else if (A.param("expired")) showAlert("Your session expired. Log in again to continue.");
     else if (A.param("reset")) showAlert("Your password has been changed. Log in with your new password.", true);
-    else if (A.param("confirmed")) showAlert("Email confirmed. Log in to continue.", true);
     if (A.param("email")) $("email").value = A.param("email");
 
     $("form").addEventListener("submit", function (e) {
@@ -69,7 +68,7 @@
       A.setRemember($("remember").checked);
       setLoading(true);
       A.client.auth.signInWithPassword({ email: email, password: password }).then(function (r) {
-        if (r.error) { setLoading(false); $("password").value = ""; return bad(r.error.code === "email_not_confirmed" ? "email" : "password", A.errorMessage(r.error)); }
+        if (r.error) { setLoading(false); $("password").value = ""; return bad("password", A.errorMessage(r.error)); }
         showAlert("Logged in. Taking you to the purchase page…", true);
         location.replace(A.safeNext(next));
       }).catch(function (err) { setLoading(false); showAlert(A.errorMessage(err)); });
@@ -89,17 +88,18 @@
       if (password !== confirm) return bad("confirm", "The passwords don't match.");
       A.setRemember(true);
       setLoading(true);
-      A.client.auth.signUp({ email: email, password: password, options: { data: { username: username }, emailRedirectTo: location.origin + "/purchase" } }).then(function (r) {
-        setLoading(false);
-        if (r.error) return bad(/password/i.test(r.error.code || "") ? "password" : "email", A.errorMessage(r.error));
+      // No email confirmation step: Supabase returns a session straight away and the customer is logged in.
+      A.client.auth.signUp({ email: email, password: password, options: { data: { username: username } } }).then(function (r) {
+        if (r.error) { setLoading(false); return bad(/password/i.test(r.error.code || "") ? "password" : "email", A.errorMessage(r.error)); }
         var u = r.data && r.data.user;
-        // With email confirmation on, Supabase hides whether an email is taken by returning a user with no identities.
-        if (u && Array.isArray(u.identities) && u.identities.length === 0) return bad("email", "An account with that email already exists. Log in instead, or reset your password.");
-        if (r.data.session) { showAlert("Account created. Taking you to the purchase page…", true); location.replace(A.safeNext(next)); return; }
-        $("form").reset();
-        document.querySelectorAll("#form .fld, #btn").forEach(function (el) { el.classList.add("hidden"); });
-        showAlert("Almost done. We've sent a confirmation link to " + email + ". Open it to activate your account; it brings you straight to the purchase page.", true);
-        toast("Check your inbox");
+        // Supabase signals an email that's already registered either with an error (handled above) or a user with no identities.
+        if (u && Array.isArray(u.identities) && u.identities.length === 0) { setLoading(false); return bad("email", "An account with that email already exists. Log in instead, or reset your password."); }
+        // No session means "Confirm email" is still switched on in Supabase; try logging in so the customer isn't left waiting for an email.
+        return (r.data.session ? Promise.resolve(r) : A.client.auth.signInWithPassword({ email: email, password: password })).then(function (s) {
+          if (s.error || !s.data || !s.data.session) { setLoading(false); return showAlert(s.error ? A.errorMessage(s.error) : "Your account was created, but we couldn't log you in. Try logging in."); }
+          showAlert("Account created. Taking you to the purchase page…", true);
+          location.replace(A.safeNext(next));
+        });
       }).catch(function (err) { setLoading(false); showAlert(A.errorMessage(err)); });
     });
     return;
