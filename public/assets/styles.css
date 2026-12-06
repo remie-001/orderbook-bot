@@ -202,55 +202,96 @@ a{color:inherit}
 @media(max-width:360px){.top-in{padding:0 14px;gap:10px}.brand{font-size:.9rem;letter-spacing:.01em;gap:8px}.brand .mark{width:30px;height:30px}.pill{padding:0 11px}}
 
 /* ---------- sign-in page (login): two columns, five-candle onboarding chart ----------
-   Uses the same palette as the payment page (the :root tokens above). */
-.si-page{background:radial-gradient(1000px 520px at 0% 0%,rgba(212,178,101,.05),transparent 65%),var(--bg)}
-.si{max-width:1240px;margin:0 auto;min-height:100vh;padding:28px 20px 56px;display:grid;gap:36px;align-content:start}
-.si-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.si-h{margin-top:30px;font-stretch:118%;font-weight:800;letter-spacing:-.015em;line-height:1.05;font-size:clamp(1.85rem,1.2rem + 2.6vw,3.25rem);max-width:15ch;text-wrap:balance;color:var(--text)}
-.si-sub{margin-top:16px;color:var(--muted);font-size:clamp(.98rem,.94rem + .2vw,1.075rem);max-width:36em;line-height:1.6}
+   Same palette as the payment page (the :root tokens above). */
+.si-page{background:radial-gradient(900px 600px at 70% 10%,rgba(212,178,101,.045),transparent 65%),var(--bg)}
+.si-bar-link{color:var(--gold);font-weight:500;font-size:.95rem;text-decoration:none;padding:6px 4px;white-space:nowrap;transition:color .15s}
+.si-bar-link:hover{color:var(--gold-hi)}
+.si{max-width:var(--wrap);margin:0 auto;padding:40px 20px 56px;display:grid;gap:40px;align-content:start}
+.si-h{font-stretch:125%;font-weight:800;letter-spacing:-.02em;line-height:1.02;font-size:clamp(2rem,.9rem + 3.4vw,3.9rem);max-width:13ch;color:#f5efe0;text-wrap:balance}
+.si-sub{margin-top:20px;color:var(--muted);font-size:clamp(1rem,.9rem + .35vw,1.2rem);line-height:1.6;max-width:34em}
 
-/* chart panel: a charcoal card like the payment page's */
-.si-chart{margin:30px 0 0;padding:18px 18px 16px;background:var(--raise);border:1px solid var(--line);border-radius:var(--r-l)}
-.si-chart-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.8125rem;color:var(--muted);margin-bottom:12px}
-.si-chart-n{font-family:var(--mono);font-size:.75rem;color:var(--faint)}
-.cdl{--plot:200px;--g:.9s;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,2vw,18px);position:relative}
-.cdl::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--plot);pointer-events:none;
-  background:repeating-linear-gradient(180deg,transparent 0 calc(25% - 1px),rgba(239,233,218,.05) calc(25% - 1px) 25%);
-  border-bottom:1px solid var(--line-2)}
-.cd{display:grid;grid-template-rows:var(--plot) auto;min-width:0;position:relative}
-.cd-col{display:flex;align-items:flex-end;justify-content:center;height:100%}
-.cd-bar{position:relative;width:min(46px,72%);height:var(--h)}
-.cd-wick{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;border-radius:2px;background:linear-gradient(180deg,rgba(161,154,136,.25),rgba(161,154,136,.7) 35%,rgba(161,154,136,.7) 85%,rgba(161,154,136,.3))}
-.cd-body{position:absolute;left:0;right:0;top:12%;bottom:6px;border-radius:4px;
-  background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,#b8954e);
-  border:1px solid rgba(232,203,133,.55);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 18px -12px rgba(0,0,0,.9)}
-.cd-lbl{display:grid;justify-items:center;gap:3px;padding-top:12px;text-align:center;font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1.25;color:var(--text);overflow-wrap:break-word}
-.cd-lbl b{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:0;color:var(--gold)}
-/* the one green detail: the bot is running (same green the payment page uses for "Payment confirmed") */
-.cd-live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-left:6px;vertical-align:.12em}
+/* chart: candles stand on the page, labels climb above them */
+.si-chart{margin:44px 0 0}
+.cdl{--plot:380px;--cw:clamp(14px,1.9vw,26px);--g:.85s;position:relative;height:var(--plot);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,22px);border-bottom:1px solid rgba(239,233,218,.13)}
+.cd{position:relative;height:100%;min-width:0}
+.cd-bar{position:absolute;left:0;bottom:0;width:var(--cw);height:var(--h)}
+.cd-wick{position:absolute;left:50%;top:0;height:14px;width:1.5px;margin-left:-.75px;background:rgba(212,178,101,.75)}
+.cd-body{position:absolute;left:0;right:0;top:14px;bottom:0;border:1.5px solid rgba(212,178,101,.72);border-bottom:0;border-radius:3px 3px 0 0;
+  background:linear-gradient(180deg,rgba(212,178,101,.17),rgba(212,178,101,.03) 85%);box-shadow:0 1px 0 rgba(255,236,190,.12) inset}
+.cd-top .cd-wick{background:var(--gold-hi)}
+.cd-top .cd-body{border-color:var(--gold-hi);background:linear-gradient(180deg,#ecd391 0%,#d4b265 38%,rgba(160,128,62,.55) 100%);box-shadow:0 1px 0 rgba(255,246,222,.5) inset,0 0 26px -8px rgba(212,178,101,.5)}
+.cd-lbl{position:absolute;left:0;bottom:calc(var(--h) + 14px);width:calc(100% + 14px);display:grid;gap:6px;font-stretch:118%;font-weight:700;font-size:clamp(.92rem,.45rem + .85vw,1.3rem);line-height:1.15;color:#f3ecdc}
+.cd-lbl b{color:var(--gold);font-size:.82em;font-weight:700}
 
-/* animation (only when candles.js runs; without JS or with reduced motion the chart is static and complete) */
+/* plays once (candles.js), then static. Without JS or with reduced motion it starts complete. */
 .cdl.anim .cd-bar{clip-path:inset(100% 0 0 0)}
 .cdl.anim .cd-lbl{opacity:0;transform:translateY(6px)}
 .cdl.anim.play .cd-bar{clip-path:inset(0 0 0 0);transition:clip-path var(--g) cubic-bezier(.33,.75,.25,1) calc(var(--i) * var(--g))}
-.cdl.anim.play .cd-lbl{opacity:1;transform:none;transition:opacity .7s ease calc(var(--i) * var(--g) + .15s),transform .7s cubic-bezier(.2,.7,.2,1) calc(var(--i) * var(--g) + .15s)}
-.cdl.anim.play.out .cd-bar,.cdl.anim.play.out .cd-lbl{opacity:0;transition:opacity .9s ease}
-@media(prefers-reduced-motion:reduce){.cdl .cd-bar,.cdl .cd-lbl{clip-path:none!important;opacity:1!important;transform:none!important}}
+.cdl.anim.play .cd-lbl{opacity:1;transform:none;transition:opacity .6s ease calc(var(--i) * var(--g) + var(--g) * .55),transform .6s cubic-bezier(.2,.7,.2,1) calc(var(--i) * var(--g) + var(--g) * .55)}
+@media(prefers-reduced-motion:reduce){.cdl .cd-bar,.cdl .cd-lbl{clip-path:none!important;opacity:1!important;transform:none!important;transition:none!important}}
 
-/* sign-in card + the account cards on register / forgot / reset: same component */
+/* sign-in card */
 .si-side{display:flex;justify-content:center}
-.si-card{width:100%;max-width:440px;padding:28px 22px 26px;background:var(--raise);border:1px solid var(--line);border-radius:var(--r-l)}
-.si-card,.auth-card{border-top-color:rgba(212,178,101,.35);box-shadow:0 24px 48px -28px rgba(0,0,0,.85)}
-.si-card-h{font-stretch:112%;font-weight:700;font-size:1.45rem;letter-spacing:-.01em;line-height:1.2;color:var(--text)}
-.si-card-sub{margin:8px 0 24px;color:var(--muted);font-size:.95rem}
-.si-alt{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);text-align:center;font-size:.925rem;color:var(--muted)}
+.si-card{position:relative;width:100%;max-width:520px;padding:44px 40px 34px;border-radius:26px;
+  background:radial-gradient(460px 280px at 0% 0%,rgba(212,178,101,.13),transparent 70%),linear-gradient(180deg,#17150f,#0f0e0b);
+  border:1px solid rgba(255,255,255,.075);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 40px 80px -40px rgba(0,0,0,.95)}
+.auth-card{border-top-color:rgba(212,178,101,.35);box-shadow:0 24px 48px -28px rgba(0,0,0,.85)}
+.si-eyebrow{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:.8rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.si-eyebrow svg{flex:none}
+.si-card-h{margin-top:16px;font-stretch:125%;font-weight:800;letter-spacing:-.015em;line-height:1.05;font-size:clamp(1.9rem,1.3rem + 1.4vw,2.6rem);color:#f5efe0}
+.si-card-sub{margin:12px 0 30px;color:var(--muted);font-size:1.06rem}
+.si-card .form{gap:22px}
+.si-card .lbl{font-weight:600;font-size:.98rem;color:#f0e9d9}
+.si-card .inp{height:56px;background:#0c0b09;border-color:rgba(255,255,255,.1);border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.6) inset}
+.si-card .inp:hover{border-color:rgba(212,178,101,.32)}
+.si-card .inp:focus{border-color:var(--gold);box-shadow:0 1px 2px rgba(0,0,0,.6) inset,0 0 0 3px rgba(212,178,101,.16)}
+.has-ico .inp{padding-left:50px}
+.inp-ico{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;transition:color .15s}
+.has-ico:focus-within .inp-ico{color:var(--gold)}
+.si-card .inp-btn{top:9px;font-weight:600;color:#d8d0bd}
+.si-btn{min-height:58px;border-radius:10px;font-size:1.06rem;font-weight:600;color:#1a1307;border:1px solid #b2924c;
+  background:linear-gradient(180deg,#eed596 0%,#e0c27c 45%,#d4b265 100%);
+  box-shadow:0 1px 0 rgba(255,248,226,.6) inset,0 -2px 0 rgba(120,90,30,.25) inset,0 16px 32px -16px rgba(212,178,101,.7);
+  transition:filter .15s,transform .15s,box-shadow .15s}
+.si-btn:not(:disabled):hover{background:linear-gradient(180deg,#f2dca2 0%,#e5c886 45%,#d9b86c 100%);transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,248,226,.65) inset,0 -2px 0 rgba(120,90,30,.25) inset,0 20px 36px -16px rgba(212,178,101,.8)}
+.si-btn:not(:disabled):active{transform:none;filter:brightness(.96);box-shadow:0 2px 4px rgba(90,65,20,.45) inset,0 8px 18px -12px rgba(212,178,101,.6)}
+.si-btn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.si-arrow{transition:transform .15s}
+.si-btn:not(:disabled):hover .si-arrow{transform:translateX(3px)}
+.si-btn.loading .si-arrow{display:none}
+.si-alt{margin-top:28px;padding-top:24px;border-top:1px solid rgba(255,255,255,.07);text-align:center;font-size:1rem;color:#d8d0bd}
 
-@media(min-width:640px){.si{padding:36px 32px 64px}.si-card{padding:36px 34px 30px}.cdl{--plot:230px}.cd-lbl{font-size:.75rem}}
+@media(min-width:640px){.si{padding:48px 32px 64px}}
 @media(min-width:980px){
-  .si{grid-template-columns:minmax(0,1.12fr) minmax(380px,.88fr);gap:clamp(48px,6vw,96px);align-items:center;align-content:center;padding:40px 40px}
-  .si-hero{padding:8px 0}
-  .si-h{margin-top:44px}
-  .cdl{--plot:280px}
+  .si{grid-template-columns:minmax(0,1.12fr) minmax(400px,.88fr);gap:clamp(48px,6vw,96px);align-items:center;padding:56px 32px 64px;min-height:calc(100vh - 66px)}
   .si-side{justify-content:flex-end}
 }
-@media(max-width:420px){.si{padding:20px 14px 40px;gap:28px}.si-h{margin-top:22px}.si-chart{margin-top:22px;padding:14px 8px 12px}.cdl{--plot:150px}.cd-lbl{font-size:.7rem;letter-spacing:0;text-transform:none;font-weight:600;padding-top:9px}.cd-lbl b{font-size:.66rem}.si-card-h{font-size:1.3rem}.cd-bar{width:min(34px,70%)}}
+@media(min-width:980px) and (max-height:820px){.cdl{--plot:320px}.si-chart{margin-top:32px}}
+
+/* phones: one compact screen — slim chart band, then the card */
+@media(max-width:639px){
+  .si-bar .top-in{height:54px}
+  .si-bar-link{font-size:.875rem}
+  .si{padding:12px 14px 20px;gap:12px;min-height:calc(100svh - 54px);align-content:center}
+  .si-h{font-size:clamp(1.38rem,1rem + 2.1vw,1.7rem);max-width:none;line-height:1.08}
+  .si-sub{display:none}
+  .si-chart{margin-top:10px}
+  .cdl{--plot:116px;--cw:10px;gap:6px}
+  .cd-wick{height:8px}
+  .cd-body{top:8px}
+  .cd-lbl{bottom:calc(var(--h) + 6px);width:calc(100% + 6px);gap:1px;font-stretch:100%;font-size:.64rem;font-weight:600;line-height:1.15}
+  .cd-lbl b{font-size:.95em}
+  .si-card{max-width:none;padding:18px 16px 16px;border-radius:18px}
+  .si-eyebrow{font-size:.64rem;gap:8px;letter-spacing:.16em}
+  .si-eyebrow svg{width:22px;height:12px}
+  .si-card-h{margin-top:8px;font-size:1.3rem}
+  .si-card-sub{margin:4px 0 14px;font-size:.88rem}
+  .si-card .form{gap:10px}
+  .si-card .fld{gap:5px}
+  .si-card .lbl{font-size:.875rem}
+  .si-card .inp{height:46px}
+  .si-card .inp-btn{top:4px}
+  .si-btn{min-height:48px;font-size:1rem}
+  .si-alt{margin-top:12px;padding-top:12px;font-size:.875rem}
+}
+@media(max-width:359px){.cd-lbl{font-size:.58rem}.si-h{font-size:1.28rem}.si-bar .top-in{gap:8px}.si-bar .brand{font-size:.85rem;gap:7px}.si-bar .brand .mark{width:28px;height:28px}.si-bar-link{font-size:.78rem;padding:6px 0}.si-alt{font-size:.8rem}}
