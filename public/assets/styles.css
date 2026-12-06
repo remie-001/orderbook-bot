@@ -212,7 +212,7 @@ a{color:inherit}
 
 /* chart: candles stand on the page, labels climb above them */
 .si-chart{margin:44px 0 0}
-.cdl{--plot:380px;--cw:clamp(14px,1.9vw,26px);--g:.85s;position:relative;height:var(--plot);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,22px);border-bottom:1px solid rgba(239,233,218,.13)}
+.cdl{--plot:380px;--cw:clamp(18px,2.4vw,32px);--g:.85s;position:relative;height:var(--plot);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,22px);border-bottom:1px solid rgba(239,233,218,.13)}
 .cd{position:relative;height:100%;min-width:0}
 .cd-bar{position:absolute;left:0;bottom:0;width:var(--cw);height:var(--h)}
 .cd-wick{position:absolute;left:50%;top:0;height:14px;width:1.5px;margin-left:-.75px;background:rgba(212,178,101,.75)}
@@ -276,10 +276,12 @@ a{color:inherit}
   .si-h{font-size:clamp(1.38rem,1rem + 2.1vw,1.7rem);max-width:none;line-height:1.08}
   .si-sub{display:none}
   .si-chart{margin-top:10px}
-  .cdl{--plot:116px;--cw:10px;gap:6px}
-  .cd-wick{height:8px}
-  .cd-body{top:8px}
-  .cd-lbl{bottom:calc(var(--h) + 6px);width:calc(100% + 6px);gap:1px;font-stretch:100%;font-size:.64rem;font-weight:600;line-height:1.15}
+  /* chart height follows the screen height so the candles are clearly visible in portrait,
+     while the whole page still fits on one screen */
+  .cdl{--plot:clamp(124px,100vh - 520px,210px);--plot:clamp(124px,100svh - 520px,210px);--cw:13px;gap:8px}
+  .cd-wick{height:9px}
+  .cd-body{top:9px}
+  .cd-lbl{bottom:calc(var(--h) + 6px);width:calc(100% + 8px);gap:1px;font-stretch:100%;font-size:.66rem;font-weight:600;line-height:1.15}
   .cd-lbl b{font-size:.95em}
   .si-card{max-width:none;padding:18px 16px 16px;border-radius:18px}
   .si-eyebrow{font-size:.64rem;gap:8px;letter-spacing:.16em}
@@ -294,4 +296,16 @@ a{color:inherit}
   .si-btn{min-height:48px;font-size:1rem}
   .si-alt{margin-top:12px;padding-top:12px;font-size:.875rem}
 }
-@media(max-width:359px){.cd-lbl{font-size:.58rem}.si-h{font-size:1.28rem}.si-bar .top-in{gap:8px}.si-bar .brand{font-size:.85rem;gap:7px}.si-bar .brand .mark{width:28px;height:28px}.si-bar-link{font-size:.78rem;padding:6px 0}.si-alt{font-size:.8rem}}
+@media(max-width:359px){.cdl{--cw:12px;gap:6px}.cd-lbl{font-size:.6rem;width:calc(100% + 2px)}.si-h{font-size:1.28rem}.si-bar .top-in{gap:8px}.si-bar .brand{font-size:.85rem;gap:7px}.si-bar .brand .mark{width:28px;height:28px}.si-bar-link{font-size:.78rem;padding:6px 0}.si-alt{font-size:.8rem}}
+
+/* landscape phones and other short screens: headline and chart share the first screen */
+@media(min-width:640px) and (max-height:560px) and (orientation:landscape){
+  .si{padding:14px 28px 32px;gap:28px;min-height:0;align-items:start}
+  .si-h{font-size:clamp(1.55rem,.9rem + 2vw,2.3rem);max-width:none}
+  .si-sub{display:none}
+  .si-chart{margin-top:14px}
+  .cdl{--plot:clamp(150px,100vh - 196px,260px);--cw:clamp(16px,2vw,24px)}
+  .cd-wick{height:10px}
+  .cd-body{top:10px}
+  .cd-lbl{bottom:calc(var(--h) + 8px);font-size:clamp(.74rem,.4rem + .7vw,.95rem);gap:2px}
+}
