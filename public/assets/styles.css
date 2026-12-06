@@ -200,3 +200,57 @@ a{color:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 .boot{visibility:hidden}
 @media(max-width:360px){.top-in{padding:0 14px;gap:10px}.brand{font-size:.9rem;letter-spacing:.01em;gap:8px}.brand .mark{width:30px;height:30px}.pill{padding:0 11px}}
+
+/* ---------- sign-in page (login): two columns, five-candle onboarding chart ----------
+   Uses the same palette as the payment page (the :root tokens above). */
+.si-page{background:radial-gradient(1000px 520px at 0% 0%,rgba(212,178,101,.05),transparent 65%),var(--bg)}
+.si{max-width:1240px;margin:0 auto;min-height:100vh;padding:28px 20px 56px;display:grid;gap:36px;align-content:start}
+.si-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.si-h{margin-top:30px;font-stretch:118%;font-weight:800;letter-spacing:-.015em;line-height:1.05;font-size:clamp(1.85rem,1.2rem + 2.6vw,3.25rem);max-width:15ch;text-wrap:balance;color:var(--text)}
+.si-sub{margin-top:16px;color:var(--muted);font-size:clamp(.98rem,.94rem + .2vw,1.075rem);max-width:36em;line-height:1.6}
+
+/* chart panel: a charcoal card like the payment page's */
+.si-chart{margin:30px 0 0;padding:18px 18px 16px;background:var(--raise);border:1px solid var(--line);border-radius:var(--r-l)}
+.si-chart-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.8125rem;color:var(--muted);margin-bottom:12px}
+.si-chart-n{font-family:var(--mono);font-size:.75rem;color:var(--faint)}
+.cdl{--plot:200px;--g:.9s;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,2vw,18px);position:relative}
+.cdl::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--plot);pointer-events:none;
+  background:repeating-linear-gradient(180deg,transparent 0 calc(25% - 1px),rgba(239,233,218,.05) calc(25% - 1px) 25%);
+  border-bottom:1px solid var(--line-2)}
+.cd{display:grid;grid-template-rows:var(--plot) auto;min-width:0;position:relative}
+.cd-col{display:flex;align-items:flex-end;justify-content:center;height:100%}
+.cd-bar{position:relative;width:min(46px,72%);height:var(--h)}
+.cd-wick{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;border-radius:2px;background:linear-gradient(180deg,rgba(161,154,136,.25),rgba(161,154,136,.7) 35%,rgba(161,154,136,.7) 85%,rgba(161,154,136,.3))}
+.cd-body{position:absolute;left:0;right:0;top:12%;bottom:6px;border-radius:4px;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,#b8954e);
+  border:1px solid rgba(232,203,133,.55);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 18px -12px rgba(0,0,0,.9)}
+.cd-lbl{display:grid;justify-items:center;gap:3px;padding-top:12px;text-align:center;font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1.25;color:var(--text);overflow-wrap:break-word}
+.cd-lbl b{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:0;color:var(--gold)}
+/* the one green detail: the bot is running (same green the payment page uses for "Payment confirmed") */
+.cd-live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-left:6px;vertical-align:.12em}
+
+/* animation (only when candles.js runs; without JS or with reduced motion the chart is static and complete) */
+.cdl.anim .cd-bar{clip-path:inset(100% 0 0 0)}
+.cdl.anim .cd-lbl{opacity:0;transform:translateY(6px)}
+.cdl.anim.play .cd-bar{clip-path:inset(0 0 0 0);transition:clip-path var(--g) cubic-bezier(.33,.75,.25,1) calc(var(--i) * var(--g))}
+.cdl.anim.play .cd-lbl{opacity:1;transform:none;transition:opacity .7s ease calc(var(--i) * var(--g) + .15s),transform .7s cubic-bezier(.2,.7,.2,1) calc(var(--i) * var(--g) + .15s)}
+.cdl.anim.play.out .cd-bar,.cdl.anim.play.out .cd-lbl{opacity:0;transition:opacity .9s ease}
+@media(prefers-reduced-motion:reduce){.cdl .cd-bar,.cdl .cd-lbl{clip-path:none!important;opacity:1!important;transform:none!important}}
+
+/* sign-in card + the account cards on register / forgot / reset: same component */
+.si-side{display:flex;justify-content:center}
+.si-card{width:100%;max-width:440px;padding:28px 22px 26px;background:var(--raise);border:1px solid var(--line);border-radius:var(--r-l)}
+.si-card,.auth-card{border-top-color:rgba(212,178,101,.35);box-shadow:0 24px 48px -28px rgba(0,0,0,.85)}
+.si-card-h{font-stretch:112%;font-weight:700;font-size:1.45rem;letter-spacing:-.01em;line-height:1.2;color:var(--text)}
+.si-card-sub{margin:8px 0 24px;color:var(--muted);font-size:.95rem}
+.si-alt{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);text-align:center;font-size:.925rem;color:var(--muted)}
+
+@media(min-width:640px){.si{padding:36px 32px 64px}.si-card{padding:36px 34px 30px}.cdl{--plot:230px}.cd-lbl{font-size:.75rem}}
+@media(min-width:980px){
+  .si{grid-template-columns:minmax(0,1.12fr) minmax(380px,.88fr);gap:clamp(48px,6vw,96px);align-items:center;align-content:center;padding:40px 40px}
+  .si-hero{padding:8px 0}
+  .si-h{margin-top:44px}
+  .cdl{--plot:280px}
+  .si-side{justify-content:flex-end}
+}
+@media(max-width:420px){.si{padding:20px 14px 40px;gap:28px}.si-h{margin-top:22px}.si-chart{margin-top:22px;padding:14px 8px 12px}.cdl{--plot:150px}.cd-lbl{font-size:.7rem;letter-spacing:0;text-transform:none;font-weight:600;padding-top:9px}.cd-lbl b{font-size:.66rem}.si-card-h{font-size:1.3rem}.cd-bar{width:min(34px,70%)}}
