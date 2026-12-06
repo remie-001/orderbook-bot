@@ -1,0 +1,18 @@
+# Render Blueprint for ORDERBOOK BOT (optional: you can also create the
+# Web Service by hand with the same settings — see DEPLOY.md).
+services:
+  - type: web
+    name: orderbook-bot
+    runtime: node
+    plan: starter          # "free" works for testing but sleeps after 15 min idle
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: false      # deploy manually until you're happy with it
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_TOKEN
+        sync: false        # Render asks you for the value; never commit it
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false        # Supabase secret key (sb_secret_...), server-side only

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Payments admin | ORDERBOOK BOT</title>
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+<header class="top"><div class="top-in">
+ <a href="./" class="brand">
+  <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#d4b265"/><g fill="#191409"><rect x="13" y="7" width="14" height="3" rx="1"/><rect x="17" y="12" width="10" height="3" rx="1"/><rect x="7" y="19" width="20" height="3" rx="1"/><rect x="11" y="24" width="16" height="3" rx="1"/></g><rect x="7" y="16.25" width="20" height="1.5" rx=".75" fill="#191409" opacity=".35"/></svg>
+  <span>ORDERBOOK BOT</span><span class="tag">Admin</span>
+ </a>
+ <div class="top-act"><button id="out" type="button" class="pill hidden">Lock</button></div>
+</div></header>
+
+<main class="wrap pg">
+ <section id="login" class="adm-login">
+  <h1 class="disp t1">Payments</h1>
+  <p class="lede" style="margin-top:12px">Enter the admin token from your server's <span class="mono">.env</span> file.</p>
+  <form id="loginForm" class="surface confirm" style="margin-top:28px" novalidate>
+   <div class="form">
+    <div id="loginAlert" role="alert" class="hidden"></div>
+    <div class="fld"><label for="token" class="lbl">Admin token</label><input id="token" type="password" class="inp mono" autocomplete="current-password" spellcheck="false"></div>
+    <button id="loginBtn" class="btn btn-gold btn-block"><span class="spin"></span><span>Unlock</span></button>
+   </div>
+  </form>
+ </section>
+
+ <section id="panel" class="hidden">
+  <div class="adm-head">
+   <div><h1 class="disp t1">Payments</h1><p id="counts" class="lede" style="margin-top:12px"></p></div>
+   <button id="reload" type="button" class="btn btn-line btn-sm"><span class="spin"></span><span>Refresh</span></button>
+  </div>
+  <div class="coins adm-filter" role="tablist" aria-label="Filter by status">
+   <button type="button" class="coin" role="tab" data-f="pending" aria-selected="true">Waiting</button>
+   <button type="button" class="coin" role="tab" data-f="approved" aria-selected="false">Approved</button>
+   <button type="button" class="coin" role="tab" data-f="rejected" aria-selected="false">Rejected</button>
+   <button type="button" class="coin" role="tab" data-f="all" aria-selected="false">All</button>
+  </div>
+  <div id="list" class="adm-list"></div>
+ </section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

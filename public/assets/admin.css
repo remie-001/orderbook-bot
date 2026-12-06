@@ -1,0 +1,20 @@
+.adm-login{max-width:480px}
+.adm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.adm-filter{margin-top:28px;padding:0}
+.adm-filter .coin{padding:14px 12px 12px}
+.adm-list{display:grid;gap:14px;margin-top:20px}
+.adm-empty{padding:40px 24px;text-align:center;color:var(--muted)}
+.sub{padding:22px 24px}
+.sub-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sub-top b{font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:.8rem;font-weight:500;border:1px solid var(--line-2);color:var(--muted)}
+.chip.pending{color:var(--gold-hi);border-color:rgba(212,178,101,.4)}
+.chip.approved{color:var(--green);border-color:rgba(98,222,85,.4)}
+.chip.rejected{color:var(--red);border-color:rgba(240,96,79,.4)}
+.sub dl{margin-top:14px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px;font-size:.9rem}
+.sub dt{color:var(--muted)}
+.sub dd{min-width:0;word-break:break-all}
+.sub dd.mono{font-size:.82rem}
+.chk{margin-top:14px;font-size:.875rem}
+.sub-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:520px){.sub dl{grid-template-columns:1fr;gap:2px}.sub dd{margin-bottom:8px}.sub{padding:20px 18px}}

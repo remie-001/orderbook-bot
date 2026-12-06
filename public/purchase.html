@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Purchase | ORDERBOOK BOT</title>
+<meta name="description" content="Pay for ORDERBOOK BOT in crypto and submit your transaction ID for confirmation.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<header class="top"><div class="top-in">
+ <a href="/purchase" class="brand" aria-label="ORDERBOOK BOT home">
+  <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#d4b265"/><g fill="#191409"><rect x="13" y="7" width="14" height="3" rx="1"/><rect x="17" y="12" width="10" height="3" rx="1"/><rect x="7" y="19" width="20" height="3" rx="1"/><rect x="11" y="24" width="16" height="3" rx="1"/></g><rect x="7" y="16.25" width="20" height="1.5" rx=".75" fill="#191409" opacity=".35"/></svg>
+  <span id="brandName">ORDERBOOK BOT</span>
+ </a>
+ <div class="top-act">
+  <span id="who" class="who"></span>
+  <a data-tg href="#" target="_blank" rel="noopener noreferrer" class="pill hidden" aria-label="ORDERBOOK BOT support on Telegram"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg><span class="pt">Telegram</span></a>
+  <button id="out" type="button" class="pill">Log out</button>
+ </div>
+</div></header>
+
+<main id="app" class="wrap pg boot">
+ <div class="pay">
+  <div class="pay-main">
+   <h1 class="disp t1">Purchase</h1>
+   <p id="lede" class="lede">One time payment, sent in crypto. Once it's sent, paste the transaction ID below.</p>
+
+   <div class="step-h"><span class="n"></span><h2 class="t3">Send the payment</h2></div>
+   <section class="surface" aria-label="Payment details">
+    <div id="coins" class="coins" role="tablist" aria-label="Choose a payment method"></div>
+    <div class="tk-body" role="tabpanel" id="tk" aria-live="polite">
+     <div class="tk-rows">
+      <div>
+       <div class="tk-k">Send exactly</div>
+       <div class="amt-row"><div id="amt" class="amt">…</div><button id="copyAmt" type="button" class="btn btn-line btn-sm">Copy amount</button></div>
+       <p id="amtNote" class="hint" style="margin-top:8px"></p>
+      </div>
+      <div>
+       <div class="tk-k">Network</div>
+       <div id="net" class="net"></div>
+       <p class="warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg><span id="warnTxt">Send on this network only. Funds sent on any other network may be permanently lost.</span></p>
+      </div>
+      <div>
+       <div class="tk-k">To this address</div>
+       <div id="addr" class="addr"></div>
+       <button id="copyAddr" type="button" class="btn btn-gold btn-sm">Copy address</button>
+      </div>
+     </div>
+     <div class="qr"><div id="qr" class="qr-tile"></div><p>Scan with your wallet app</p></div>
+    </div>
+   </section>
+
+   <div class="step-h"><span class="n"></span><h2 class="t3">Paste your transaction ID</h2></div>
+   <section class="surface confirm" aria-label="Confirm your payment">
+    <form id="form" novalidate>
+     <p class="muted small">After sending, copy the transaction ID from your wallet or exchange history. It may be called the TxID or transaction hash.</p>
+     <div class="form">
+      <div id="rejNote" class="alert alert-err hidden">We couldn't confirm the last transaction ID you sent. Check it against your wallet history and submit it again<span class="tg-or">, or message us on Telegram</span>.</div>
+      <div id="alert" role="alert" class="hidden"></div>
+      <div class="fld">
+       <label for="txid" class="lbl">Transaction ID</label>
+       <div class="inp-wrap"><input id="txid" class="inp mono" placeholder="Paste it here" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"><button type="button" id="pasteTx" class="inp-btn hidden">Paste</button></div>
+      </div>
+      <button id="btn" class="btn btn-gold btn-block"><span class="spin"></span><span>Send for confirmation</span></button>
+     </div>
+    </form>
+    <div id="done" class="rc hidden" tabindex="-1">
+     <div class="rc-ok">
+      <span class="dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#62de55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span>
+      <div><h3 id="doneTitle" class="t3">Payment sent for confirmation</h3><p id="doneMsg" class="muted small">We'll check it on the blockchain and confirm your purchase. This page updates by itself once it's confirmed, so you can leave it open or log in again later.</p></div>
+     </div>
+     <dl>
+      <div><dt>Status</dt><dd id="doneStatus"><span class="wait">Waiting for confirmation</span></dd></div>
+      <div><dt>Coin</dt><dd id="doneCoin"></dd></div>
+      <div><dt>Transaction ID</dt><dd id="doneTx" class="mono"></dd></div>
+      <div><dt>Sent</dt><dd id="doneTime"></dd></div>
+      <div><dt>Reference</dt><dd id="doneRef" class="mono"></dd></div>
+     </dl>
+     <button id="again" type="button" class="link small" style="margin-top:18px">Submit a different transaction ID</button>
+    </div>
+   </section>
+  </div>
+
+  <aside class="aside" aria-label="Help">
+   <div class="help">
+    <p>Questions about paying, or sent the wrong amount?</p>
+    <a id="helpTg" data-tg href="#" target="_blank" rel="noopener noreferrer" class="btn btn-line btn-sm hidden"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="color:#2aabee"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>Message us on Telegram</a>
+    <span id="helpSoon" class="btn btn-line btn-sm" aria-disabled="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>Support link coming soon</span>
+   </div>
+  </aside>
+ </div>
+</main>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="/config.js"></script>
+<script src="/vendor/supabase.js"></script>
+<script src="/assets/auth.js"></script>
+<script src="/assets/qr.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

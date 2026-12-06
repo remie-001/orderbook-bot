@@ -1,0 +1,17 @@
+{
+  "name": "orderbook-bot-payments",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ORDERBOOK BOT crypto checkout: Supabase sign-in, transaction-ID submissions in Supabase Postgres, admin review",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "import-json": "node scripts/import-json-to-supabase.js"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2"
+  }
+}

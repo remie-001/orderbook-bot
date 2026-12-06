@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Create account | ORDERBOOK BOT</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body data-page="register">
+<header class="top"><div class="top-in">
+ <a href="/purchase" class="brand" aria-label="ORDERBOOK BOT">
+  <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#d4b265"/><g fill="#191409"><rect x="13" y="7" width="14" height="3" rx="1"/><rect x="17" y="12" width="10" height="3" rx="1"/><rect x="7" y="19" width="20" height="3" rx="1"/><rect x="11" y="24" width="16" height="3" rx="1"/></g><rect x="7" y="16.25" width="20" height="1.5" rx=".75" fill="#191409" opacity=".35"/></svg>
+  <span class="brandName">ORDERBOOK BOT</span>
+ </a>
+ <div class="top-act">
+  <a data-tg href="#" target="_blank" rel="noopener noreferrer" class="pill hidden" aria-label="ORDERBOOK BOT support on Telegram"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg><span class="pt">Telegram</span></a>
+  <a href="/login" class="pill pill-gold">Log in</a>
+ </div>
+</div></header>
+
+<main class="auth boot" id="app">
+
+ <h1 class="disp t1 rise">Create account</h1>
+ <p class="lede rise">Set up your ORDERBOOK BOT account, then make your one-time payment.</p>
+ <section class="surface auth-card rise rise-2" aria-label="Create account">
+  <form id="form" novalidate>
+   <div class="form">
+      <div id="alert" role="alert" class="hidden"></div>
+      <div class="fld">
+       <label for="username" class="lbl">Username</label>
+       <input id="username" class="inp" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="24" required>
+       <p class="hint">3 to 24 characters: letters, numbers and underscores.</p>
+      </div>
+      <div class="fld">
+       <label for="email" class="lbl">Email address</label>
+       <input id="email" type="email" class="inp" autocomplete="email" spellcheck="false" maxlength="254" required>
+      </div>
+      <div class="fld">
+       <label for="password" class="lbl">Password</label>
+       <div class="inp-wrap"><input id="password" type="password" class="inp pw" autocomplete="new-password" spellcheck="false" maxlength="128" required><button type="button" class="inp-btn" data-toggle="password" aria-controls="password" aria-pressed="false">Show</button></div>
+       <p class="hint">At least 8 characters, with letters and numbers.</p>
+      </div>
+      <div class="fld">
+       <label for="confirm" class="lbl">Confirm password</label>
+       <div class="inp-wrap"><input id="confirm" type="password" class="inp pw" autocomplete="new-password" spellcheck="false" maxlength="128" required><button type="button" class="inp-btn" data-toggle="confirm" aria-controls="confirm" aria-pressed="false">Show</button></div>
+      </div>
+      <button id="btn" class="btn btn-gold btn-block"><span class="spin"></span><span>Create account</span></button>
+   </div>
+  </form>
+ </section>
+ <p class="auth-alt rise rise-2">Already have an account? <a href="/login" class="link" id="altLink">Log in</a></p>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script src="/config.js"></script>
+<script src="/vendor/supabase.js"></script>
+<script src="/assets/auth.js"></script>
+<script src="/assets/account.js"></script>
+</body>
+</html>
