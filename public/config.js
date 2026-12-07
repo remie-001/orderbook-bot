@@ -22,7 +22,7 @@
     BRAND_NAME: "ORDERBOOK BOT",
     DISPLAY_NAME: "oderbookbot",   // shown in the header when an account has no username
     PAYMENT_PRICE_USD: 130,
-    TELEGRAM_SUPPORT_URL: "",
+    TELEGRAM_SUPPORT_URL: "https://t.me/orderbook_admin",
 
     // Supabase Auth (login, registration, password reset)
     SUPABASE_URL: "https://slsxljdhbkzimekrmfki.supabase.co",               // e.g. "https://abcdefghijkl.supabase.co"

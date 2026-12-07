@@ -6,6 +6,12 @@
 # local data (production stores payments in Supabase)
 data/
 
+# the paid bot itself: it lives only in the private Supabase Storage bucket
+*.ex5
+*.ex4
+*.mq5
+*.mq4
+
 # dependencies and logs
 node_modules/
 npm-debug.log*

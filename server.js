@@ -7,6 +7,9 @@
      transaction on the blockchain and approve or reject it.
    Submitting a transaction ID never marks a payment as paid. Only an
    administrator's approval does, ideally after the on-chain check.
+   - Bot delivery: once an account has an approved payment, POST
+     /api/download gives that signed-in customer a 5-minute signed link to
+     the .ex5 in the PRIVATE Supabase Storage bucket "bot-downloads".
 
    Needs Node 20 or newer.  Run:  npm start                               */
 "use strict";
@@ -15,6 +18,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { FileStore, SupabaseStore, DuplicateTxError } = require("./lib/store");
+const { BotStorage, BUCKET, LINK_SECONDS } = require("./lib/botfile");
 
 loadDotEnv(path.join(__dirname, ".env"));
 const CONFIG = require("./public/config.js");
@@ -74,6 +78,9 @@ if (SERVICE_KEY) {
 } else {
   try { store = new FileStore(DB_FILE); } catch (e) { console.error(e.message); process.exit(1); }
 }
+// The bot file is delivered from private Supabase Storage, read with the same server-only key.
+// Without that key (local development with file storage) downloads are switched off.
+const botStorage = store.kind === "supabase" ? new BotStorage(SUPABASE_URL, SERVICE_KEY) : null;
 
 /* ------------------------------------------------------------------ */
 /* helpers                                                             */
@@ -318,12 +325,45 @@ async function createSubmission(req, res) {
   send(res, 201, publicView(saved));
 }
 
-// The signed-in user's latest submission (ignores ones they replaced).
+// The signed-in user's latest submission (ignores ones they replaced), plus their approved
+// payment if they have one: that is what shows the download on the purchase page.
 async function mySubmission(req, res) {
   const user = await requireUser(req, res); if (!user) return;
   if (limited("me:" + user.id, 120, 60 * 1000)) return send(res, 429, { error: "Too many requests." });
-  const last = await store.latestForUser(user.id);
-  send(res, 200, { submission: last ? publicView(last) : null });
+  const [last, approved] = await Promise.all([store.latestForUser(user.id), store.approvedForUser(user.id)]);
+  send(res, 200, { submission: last ? publicView(last) : null, approved: approved ? publicView(approved) : null });
+}
+
+/* Bot download. Every request is checked here, on the server:
+   1. a valid Supabase session (who is asking),
+   2. an APPROVED payment whose user_id is that account (pending, rejected,
+      replaced or someone else's payment never counts),
+   3. then a signed link to the private file, valid for 5 minutes: the bot
+      (.ex5), or with {"file":"manual"} its user manual (.pdf).
+   The link can't be guessed (it carries a token signed by Supabase), and the
+   bucket is private, so the file has no public URL. Approved customers can
+   come back for a fresh link any time (e.g. if they lose their copy). */
+async function downloadBot(req, res) {
+  const ip = clientIp(req);
+  if (limited("dlip:" + ip, 60, 15 * 60 * 1000)) return send(res, 429, { error: "Too many download requests. Wait a few minutes and try again." });
+  const user = await requireUser(req, res); if (!user) return;
+  if (limited("dl:" + user.id, 20, 15 * 60 * 1000)) return send(res, 429, { error: "Too many download requests. Wait a few minutes and try again." });
+  const paid = await store.approvedForUser(user.id);
+  if (!paid || paid.userId !== user.id || paid.status !== "approved") {
+    console.log(`[download] refused, no approved payment: user ${user.id}`);
+    return send(res, 403, { error: "Your payment hasn't been confirmed yet. The download unlocks as soon as it is." });
+  }
+  if (!botStorage) return send(res, 503, { error: "Downloads aren't set up on this server yet. Contact support." });
+  const b = await readBody(req).catch(() => ({}));
+  const kind = b && b.file === "manual" ? "manual" : "bot"; // the bot (.ex5) or its user manual (.pdf); nothing else can be named
+  const file = await botStorage.current(false, kind);
+  if (!file) {
+    console.error("[download] no " + (kind === "manual" ? ".pdf manual" : ".ex5 file") + " in the " + BUCKET + " bucket. Upload it with: node scripts/upload-bot.js <file>");
+    return send(res, 503, { error: "The download isn't available right now. Contact support and we'll sort it out." });
+  }
+  const url = await botStorage.signedUrl(file.name, LINK_SECONDS);
+  console.log(`[download] ${paid.id} ${kind} ${file.name} for user ${user.id}`);
+  send(res, 200, { url, fileName: file.name, size: file.size, expiresIn: LINK_SECONDS });
 }
 
 function requireAdmin(req, res) {
@@ -374,7 +414,7 @@ async function adminRoutes(req, res, parts) {
 /* static files                                                        */
 /* ------------------------------------------------------------------ */
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".webmanifest": "application/manifest+json" };
-const PAGES = { "/purchase": "purchase.html", "/login": "login.html", "/register": "register.html", "/forgot-password": "forgot-password.html", "/reset-password": "reset-password.html", "/admin": "admin.html" };
+const PAGES = { "/purchase": "purchase.html", "/install": "install.html", "/login": "login.html", "/register": "register.html", "/forgot-password": "forgot-password.html", "/reset-password": "reset-password.html", "/admin": "admin.html" };
 const VENDOR = { "/vendor/supabase.js": path.join(__dirname, "node_modules", "@supabase", "supabase-js", "dist", "umd", "supabase.js") };
 function serveStatic(req, res, pathname) {
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
@@ -410,9 +450,10 @@ const server = http.createServer(async (req, res) => {
   try {
     if (p.startsWith("/api/")) {
       const parts = p.slice(5).split("/").filter(Boolean);
-      if (req.method === "GET" && parts[0] === "health") return send(res, 200, { ok: true, storage: store.kind, auth: AUTH_READY });
+      if (req.method === "GET" && parts[0] === "health") return send(res, 200, { ok: true, storage: store.kind, auth: AUTH_READY, downloads: botStorage ? botStorage.known() : false });
       if (parts[0] === "submissions" && parts.length === 1 && req.method === "POST") return await createSubmission(req, res);
       if (parts[0] === "me" && parts[1] === "submission" && parts.length === 2 && req.method === "GET") return await mySubmission(req, res);
+      if (parts[0] === "download" && parts.length === 1) return req.method === "POST" ? await downloadBot(req, res) : send(res, 405, { error: "Method not allowed" }, { Allow: "POST" });
       if (parts[0] === "admin" && parts[1] === "submissions") return await adminRoutes(req, res, parts.slice(2));
       return send(res, 404, { error: "Not found." });
     }
@@ -435,6 +476,21 @@ async function start() {
         : "\nSTOP: can't reach the database: " + e.message + "\n");
     process.exit(1);
   }
+  // Bot delivery: make sure the private bucket exists (and is still private). A storage problem
+  // is logged but doesn't stop payments from working; downloads just answer "not available".
+  if (botStorage) {
+    botStorage.ensureBucket()
+      .then(r => {
+        if (r.created) console.log("Bot downloads: created the private Storage bucket \"" + BUCKET + "\"");
+        if (r.madePrivate) console.log("Bot downloads: the \"" + BUCKET + "\" bucket was public; it has been made private again");
+        return botStorage.current(true);
+      })
+      .then(f => {
+        const man = botStorage.cache.manual && botStorage.cache.manual.file;
+        console.log(f ? "Bot downloads: private bucket \"" + BUCKET + "\" serves " + f.name + (man ? " and " + man.name : " (no .pdf manual yet)") : "Bot downloads: the \"" + BUCKET + "\" bucket has no .ex5 file yet. Upload it with: node scripts/upload-bot.js <file.ex5>");
+      })
+      .catch(e => console.error("Bot downloads: can't check the \"" + BUCKET + "\" Storage bucket: " + e.message));
+  } else console.log("Bot downloads: off (they need SUPABASE_SERVICE_ROLE_KEY and Supabase Storage)");
   server.listen(PORT, HOST, () => {
     const shown = HOST === "0.0.0.0" ? "localhost" : HOST;
     console.log(`ORDERBOOK BOT payments listening on http://${HOST}:${PORT}` + (IS_PROD ? " (production)" : ` — open http://${shown}:${PORT}`));

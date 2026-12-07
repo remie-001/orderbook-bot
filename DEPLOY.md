@@ -78,7 +78,41 @@ Keep the `http://localhost:3000` entries if you still test locally. Without this
 - **Test once:** after the first deploy:
   1. Open `/api/health`. It should show `"storage":"supabase"`.
   2. Register, submit a test transaction ID, and approve or reject it in `/admin`.
-  3. Redeploy and check the record is still there.
+  3. After approving, the purchase page shows the **Download ORDERBOOK BOT** button (see "Bot delivery" below).
+  4. Redeploy and check the record is still there.
+
+## Bot delivery (the .ex5 download)
+
+Customers download ORDERBOOK BOT from the purchase page as soon as you approve their payment in `/admin`. There's no separate dashboard: the same page switches to "Your ORDERBOOK BOT is ready!" by itself.
+
+**Where the file lives:** a **private** Supabase Storage bucket called `bot-downloads`. The server creates it on start-up if it's missing, and makes it private again if anyone switches it to public. The file is never in `public/` and never in Git (`.gitignore` blocks `*.ex5`).
+
+**How a download is allowed:** `POST /api/download` checks, on the server, every time:
+
+1. The customer's Supabase session is valid.
+2. That account has an **approved** payment in `payment_submissions` (its `user_id` is the signed-in account). Pending, rejected, replaced or someone else's payments never count.
+3. Then it creates a signed link to the file that works for **5 minutes**. The link has a token signed by Supabase, so it can't be guessed, and the bucket has no public URL.
+
+Approved customers can come back for a fresh link at any time, for example if they lose their copy. Requests are rate-limited per account and per IP. If you later reject a payment, that account's download locks again.
+
+The page also offers the **user manual (PDF)** through the same check and the same kind of 5-minute link.
+
+**Upload or replace the files.** Run this on your computer, from the project folder, with `SUPABASE_SERVICE_ROLE_KEY` in `.env`. The manual is optional:
+
+```
+node scripts/upload-bot.js "C:\path\to\ORDERBOOK V1.0.ex5" "C:\path\to\USER MANUAL.pdf"
+```
+
+The script uploads each file, then checks:
+
+- the bucket is private;
+- the file has no public URL and can't be read without the secret key;
+- a signed link returns a byte-for-byte identical copy (SHA-256);
+- an expired link stops working.
+
+Customers always get the **newest** `.ex5` (and the newest `.pdf` as the manual) in the bucket, so to release a new version, run the script with the new file. No code change or redeploy is needed; the server picks it up within a minute. The download is saved under the file's own name. Characters Supabase can't store in a file name, such as emoji, are dropped.
+
+`/api/health` shows `"downloads": true` once a file is in the bucket.
 
 ## Moving existing local records (optional)
 
