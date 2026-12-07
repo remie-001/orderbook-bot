@@ -28,6 +28,45 @@
 <main id="app" class="wrap pg boot">
  <div class="pay">
   <div class="pay-main">
+   <!-- shown once an administrator has approved this account's payment -->
+   <section id="ready" class="ready hidden" aria-labelledby="readyTitle">
+    <div class="ready-card">
+     <p class="ready-badge"><span class="paid">Payment confirmed</span></p>
+     <h1 id="readyTitle" class="disp t1 ready-h" tabindex="-1">Your ORDERBOOK BOT is ready!</h1>
+     <p class="ready-sub">Thank you for your purchase. Download the Expert Advisor below and install it in your own MetaTrader 5 terminal.</p>
+     <div class="ready-file">
+      <span class="ready-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h2M9 17h6"/></svg></span>
+      <div><b id="fileName">ORDERBOOK BOT</b><span>File type: MT5 Expert Advisor (.ex5)</span></div>
+     </div>
+     <div id="dlAlert" role="alert" class="hidden"></div>
+     <button id="dlBtn" type="button" class="btn btn-gold btn-block ready-btn"><span class="spin"></span><svg class="dl-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download ORDERBOOK BOT</span></button>
+     <button id="manualBtn" type="button" class="btn btn-line btn-block ready-manual"><span class="spin"></span><svg class="dl-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg><span>Download the user manual (PDF)</span></button>
+     <p class="hint ready-note">Your download links are made just for your account and work for 5 minutes. Lost your copy? Come back here any time and download it again.</p>
+    </div>
+
+    <div class="surface ready-guide">
+     <h2 class="t3">Install it in MetaTrader 5</h2>
+     <ol class="steps">
+      <li>Open MetaTrader 5 on Windows and choose <b>File → Open Data Folder</b>.</li>
+      <li>Open <b>MQL5 → Experts</b> and copy the downloaded .ex5 file into it.</li>
+      <li>Back in MetaTrader 5, refresh <b>Expert Advisors</b> in the Navigator (or restart MT5).</li>
+      <li>Attach ORDERBOOK BOT to a chart, configure its settings and turn on <b>Algo Trading</b>.</li>
+     </ol>
+     <p class="demo-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg><span>Test the bot on a demo account before using real funds.</span></p>
+     <div class="ready-links">
+      <a href="/install" class="btn btn-line btn-sm">Full installation guide</a>
+      <a href="https://t.me/orderbook_admin" target="_blank" rel="noopener noreferrer" class="btn btn-line btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="color:#2aabee"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>Support: @orderbook_admin</a>
+     </div>
+    </div>
+
+    <dl class="ready-rc">
+     <div><dt>Reference</dt><dd id="readyRef" class="mono"></dd></div>
+     <div><dt>Transaction ID</dt><dd id="readyTx" class="mono"></dd></div>
+     <div><dt>Confirmed</dt><dd id="readyTime"></dd></div>
+    </dl>
+   </section>
+
+   <div id="payFlow">
    <h1 class="disp t1">Purchase</h1>
    <p id="lede" class="lede">One time payment, sent in crypto. Once it's sent, paste the transaction ID below.</p>
 
@@ -61,7 +100,7 @@
     <form id="form" novalidate>
      <p class="muted small">After sending, copy the transaction ID from your wallet or exchange history. It may be called the TxID or transaction hash.</p>
      <div class="form">
-      <div id="rejNote" class="alert alert-err hidden">We couldn't confirm the last transaction ID you sent. Check it against your wallet history and submit it again<span class="tg-or">, or message us on Telegram</span>.</div>
+      <div id="rejNote" class="alert alert-err hidden"><b>Payment not confirmed.</b> We couldn't confirm the last transaction ID you sent, so it was rejected. Check it against your wallet or exchange history and submit the correct one below. Need help? Message support on Telegram: <a href="https://t.me/orderbook_admin" target="_blank" rel="noopener noreferrer" class="link">@orderbook_admin</a>.</div>
       <div id="alert" role="alert" class="hidden"></div>
       <div class="fld">
        <label for="txid" class="lbl">Transaction ID</label>
@@ -85,6 +124,7 @@
      <button id="again" type="button" class="link small" style="margin-top:18px">Submit a different transaction ID</button>
     </div>
    </section>
+   </div>
   </div>
 
   <aside class="aside" aria-label="Help">

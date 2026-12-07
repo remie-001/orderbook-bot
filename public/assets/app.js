@@ -221,26 +221,57 @@
     $("doneCoin").textContent = m ? methodLabel(m) : s.method;
     $("doneTime").textContent = fmtTime(s.createdAt);
     $("doneRef").textContent = s.id;
-    if (s.status === "approved") {
-      $("doneStatus").innerHTML = '<span class="paid">Payment confirmed</span>';
-      $("doneTitle").textContent = "Payment confirmed";
-      $("doneMsg").textContent = "Thank you. Your " + C.BRAND_NAME + " purchase is confirmed. We'll be in touch at the email address on your account.";
-      $("again").classList.add("hidden");
-      stopPolling();
-    } else {
-      $("doneStatus").innerHTML = '<span class="wait">Waiting for confirmation</span>';
-      $("doneTitle").textContent = "Payment sent for confirmation";
-      $("doneMsg").textContent = "We'll check it on the blockchain and confirm your purchase. This page updates by itself once it's confirmed, so you can leave it open or log in again later.";
-      $("again").classList.remove("hidden");
-    }
+    if (s.status === "approved") return showReady(s);
+    $("doneStatus").innerHTML = '<span class="wait">Waiting for confirmation</span>';
+    $("doneTitle").textContent = "Payment sent for confirmation";
+    $("doneMsg").textContent = "We'll check it on the blockchain and confirm your purchase. This page updates by itself once it's confirmed, so you can leave it open or log in again later.";
+    $("again").classList.remove("hidden");
     $("form").classList.add("hidden"); $("done").classList.remove("hidden");
   }
   function showForm() { $("done").classList.add("hidden"); $("form").classList.remove("hidden"); clearAlert(); }
+
+  /* ---------- approved: the bot is ready to download ---------- */
+  var readyShown = false;
+  function showReady(s, first) {
+    stopPolling();
+    $("readyRef").textContent = s.id;
+    $("readyTx").textContent = s.txid;
+    $("readyTime").textContent = fmtTime(s.updatedAt || s.createdAt);
+    if (readyShown) return;
+    readyShown = true;
+    document.title = "Your bot is ready | " + C.BRAND_NAME;
+    $("payFlow").classList.add("hidden");
+    $("ready").classList.remove("hidden");
+    if (!first) { toast("Payment confirmed. Your bot is ready to download."); $("readyTitle").focus(); } // it was approved while this page was open
+  }
+  var dlAlert = function (msg) { var a = $("dlAlert"); a.textContent = msg; a.className = msg ? "alert alert-err" : "hidden"; };
+  // The server checks the session and the approved payment, then hands back a 5-minute signed link.
+  // kind: "bot" (the .ex5) or "manual" (the PDF user manual).
+  function download(kind, btn) {
+    dlAlert(""); setLoading(btn, true);
+    api("/download", { method: "POST", body: JSON.stringify({ file: kind }) })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.error || "The download couldn't start (error " + res.status + "). Try again in a moment.");
+        if (!/^https:\/\//.test(res.j.url || "") && !/^http:\/\/127\.0\.0\.1[:/]/.test(res.j.url || "")) throw new Error("The download link wasn't valid. Try again, or contact support.");
+        if (kind === "bot" && res.j.fileName) $("fileName").textContent = res.j.fileName;
+        toast(kind === "manual" ? "The user manual is downloading" : "Your download is starting");
+        window.location.assign(res.j.url); // the file is sent as an attachment, so this page stays open
+      })
+      .catch(function (err) {
+        var msg = err && err.message;
+        if (!msg || /Failed to fetch|NetworkError|Load failed/i.test(msg)) msg = "Can't reach the server. Check your connection and try again.";
+        dlAlert(msg + " Need help? Message @orderbook_admin on Telegram.");
+      })
+      .finally(function () { setLoading(btn, false); });
+  }
+  $("dlBtn").addEventListener("click", function () { download("bot", $("dlBtn")); });
+  $("manualBtn").addEventListener("click", function () { download("manual", $("manualBtn")); });
 
   // The latest submission on this account, so returning users see where it stands.
   function refreshStatus(first) {
     return api("/me/submission").then(function (res) {
       if (!res.ok) return;
+      if (res.j.approved) return showReady(res.j.approved, first); // an approved payment unlocks the download
       var d = res.j.submission;
       if (!d) { stopPolling(); return; }
       if (d.status === "rejected") { stopPolling(); if (first || !$("done").classList.contains("hidden")) { showForm(); $("rejNote").classList.remove("hidden"); } return; }
@@ -248,7 +279,7 @@
       if (d.status === "pending" && !pollTimer) startPolling();
     }).catch(function () {});
   }
-  function startPolling() { stopPolling(); pollTimer = setInterval(function () { if (!document.hidden) refreshStatus(); }, 30000); }
+  function startPolling() { stopPolling(); pollTimer = setInterval(function () { if (!document.hidden) refreshStatus(); }, 20000); }
   function stopPolling() { clearInterval(pollTimer); pollTimer = null; }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && pollTimer) refreshStatus(); });
 

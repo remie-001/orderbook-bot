@@ -45,7 +45,10 @@ a{color:inherit}
 .pill{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);font-size:.875rem;font-weight:500;text-decoration:none;transition:border-color .15s,background-color .15s}
 .pill:hover{border-color:var(--muted);background:rgba(255,255,255,.03)}
 .pill{white-space:nowrap}.pill svg{color:#2aabee;flex:none}
-@media(max-width:440px){.pill .pt{display:none}.pill[data-tg]{width:36px;padding:0;justify-content:center}.brand{font-size:1rem}.top-act{gap:4px}}
+@media(max-width:640px){.pill .pt{display:none}.pill[data-tg]{width:36px;padding:0;justify-content:center}}
+@media(max-width:440px){.brand{font-size:1rem}.top-act{gap:4px}}
+/* the wordmark can't shrink, so on the narrowest screens the header drops the Telegram icon (pages keep their own support links) */
+@media(max-width:440px){.top .pill[data-tg]{display:none}}
 .pill-gold{border-color:transparent;color:var(--gold)}
 .pill-gold:hover{border-color:var(--gold-lo);background:transparent}
 
@@ -180,6 +183,62 @@ a{color:inherit}
 .help p{font-size:.925rem;color:var(--muted);margin-bottom:14px}
 .help .soon{margin-top:10px;font-size:.8125rem;color:var(--faint)}
 @media(min-width:1000px){.aside{position:sticky;top:104px;align-self:start;padding-top:8px}}
+
+/* ---------- bot delivery (purchase page once the payment is approved) ---------- */
+.ready{display:grid;gap:20px}
+.ready-card{position:relative;padding:32px 28px 28px;border-radius:20px;border:1px solid rgba(212,178,101,.28);
+  background:radial-gradient(520px 260px at 0% 0%,rgba(212,178,101,.14),transparent 70%),linear-gradient(180deg,#17150f,#0f0e0b);
+  box-shadow:0 1px 0 rgba(255,236,190,.06) inset,0 30px 60px -36px rgba(0,0,0,.95)}
+.ready-badge{font-size:.9rem}
+.ready-h{margin-top:12px;color:#f5efe0}
+.ready-h:focus{outline:none}
+.ready-sub{margin-top:10px;color:var(--muted);max-width:36em}
+.ready-file{display:flex;align-items:center;gap:14px;margin:24px 0 18px;padding:14px 16px;border-radius:var(--r-m);background:#0c0b09;border:1px solid var(--line)}
+.ready-file b{display:block;font-weight:600;word-break:break-word}
+.ready-file span{display:block;font-size:.875rem;color:var(--muted)}
+.ready-ico{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--gold);background:rgba(212,178,101,.1);border:1px solid rgba(212,178,101,.3)}
+.ready-card #dlAlert{margin-bottom:14px}
+.ready-btn{min-height:58px;font-size:1.06rem;border-radius:10px;border:1px solid #b2924c;color:#1a1307;
+  background:linear-gradient(180deg,#eed596 0%,#e0c27c 45%,#d4b265 100%);
+  box-shadow:0 1px 0 rgba(255,248,226,.6) inset,0 -2px 0 rgba(120,90,30,.25) inset,0 16px 32px -16px rgba(212,178,101,.7);transition:filter .15s,transform .15s}
+.ready-btn:not(:disabled):hover{background:linear-gradient(180deg,#f2dca2 0%,#e5c886 45%,#d9b86c 100%);transform:translateY(-1px)}
+.ready-btn:not(:disabled):active{transform:none;filter:brightness(.96)}
+.ready-btn.loading .dl-ico{display:none}
+.ready-manual{margin-top:10px;min-height:48px;border-radius:10px;border-color:rgba(212,178,101,.35);color:var(--gold-hi)}
+.ready-manual.loading .dl-ico{display:none}
+.ready-note{margin-top:12px}
+.ready-guide{padding:26px 24px}
+.steps{counter-reset:st;display:grid;gap:12px;margin-top:16px}
+.steps li{counter-increment:st;position:relative;padding-left:40px;line-height:1.5;color:#e2dbcb}
+.steps li::before{content:counter(st);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8125rem;font-weight:700;color:var(--on-gold);background:var(--gold)}
+.steps b{color:var(--text);font-weight:600}
+.demo-note{display:flex;gap:9px;align-items:flex-start;margin-top:18px;padding:11px 13px;border-radius:var(--r-s);font-size:.9rem;line-height:1.45;color:#f3dfb0;background:rgba(212,178,101,.08);border:1px solid rgba(212,178,101,.28)}
+.demo-note svg{flex:none;margin-top:2px;color:var(--gold)}
+.ready-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.ready-rc{border-top:1px dashed var(--line-2)}
+.ready-rc div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.875rem}
+.ready-rc dt{color:var(--muted)}
+.ready-rc dd{min-width:0;word-break:break-all}
+.ready-rc dd.mono{font-size:.8rem}
+@media(max-width:480px){
+  .ready-card{padding:24px 18px 20px;border-radius:16px}
+  .ready-guide{padding:22px 18px}
+  .ready-rc div{grid-template-columns:1fr;gap:2px}
+  .ready-links .btn{flex:1 1 100%}
+}
+
+/* installation guide page */
+.guide{max-width:760px;padding-top:40px;padding-bottom:96px}
+.guide-eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.guide .lede{margin-top:12px}
+.guide-demo{margin:24px 0 0}
+.guide-card{margin-top:20px;padding:26px 24px}
+.steps-full{gap:16px}
+.guide-tips{display:grid;gap:10px;margin-top:14px;color:#d8d0bd;font-size:.95rem}
+.guide-tips li{padding-left:18px;position:relative}
+.guide-tips li::before{content:"";position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.guide-support{margin-top:18px}
+@media(max-width:480px){.guide{padding-top:28px}.guide-card{padding:22px 18px}}
 
 /* ---------- account pages (login, register, password reset) ---------- */
 .check{display:flex;gap:12px;align-items:flex-start;font-size:.9rem;color:var(--muted);line-height:1.5;cursor:pointer}
